@@ -1,7 +1,14 @@
+
 FROM python:3.9-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Upgrade pip and use a faster PyPI mirror
+RUN pip install --upgrade pip \
+	&& pip install --no-cache-dir -i https://pypi.org/simple -r requirements.txt
 COPY train.py .
 COPY data/ ./data/
+# Accept version and data files as build args (for documentation)
+ARG VERSION=v1
+ARG DATA_FILES="data/iris.csv"
+# Default entrypoint, can be overridden at runtime
 ENTRYPOINT ["python", "train.py"]
